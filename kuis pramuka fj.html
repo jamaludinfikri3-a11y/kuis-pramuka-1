@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Petualangan Pramuka bersama Fija King</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+    background:
+        linear-gradient(rgba(10,45,25,.72), rgba(4,25,14,.9)),
+        radial-gradient(circle at top, #4d8b4d, #102d1b 70%);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.game-container {
+    width: 100%;
+    max-width: 850px;
+    background: rgba(255,255,255,.96);
+    color: #17351f;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.45);
+}
+
+/* HEADER */
+
+.header {
+    background:
+        linear-gradient(135deg, #174d2b, #2e7d32);
+    padding: 30px 25px;
+    text-align: center;
+    position: relative;
+}
+
+.header h1 {
+    font-size: clamp(25px, 5vw, 42px);
+    margin-bottom: 8px;
+}
+
+.header p {
+    font-size: 16px;
+    opacity: .9;
+}
+
+.badge {
+    display: inline-block;
+    margin-top: 15px;
+    background: #f5c542;
+    color: #17351f;
+    padding: 7px 18px;
+    border-radius: 50px;
+    font-weight: bold;
+}
+
+/* SCREEN */
+
+.screen {
+    padding: 30px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* START */
+
+.start-screen {
+    text-align: center;
+}
+
+.adventure-icon {
+    font-size: 80px;
+    margin-bottom: 10px;
+}
+
+.start-screen h2 {
+    color: #236b38;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.start-screen p {
+    line-height: 1.7;
+    color: #555;
+    margin-bottom: 25px;
+}
+
+.rules {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 20px 0 30px;
+}
+
+.rule {
+    background: #edf7ef;
+    border-radius: 15px;
+    padding: 15px;
+    font-weight: bold;
+}
+
+/* BUTTON */
+
+.btn {
+    border: none;
+    cursor: pointer;
+    padding: 15px 28px;
+    border-radius: 50px;
+    font-size: 17px;
+    font-weight: bold;
+    transition: .25s;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #2e7d32, #155b28);
+    color: white;
+    box-shadow: 0 7px 15px rgba(25,100,45,.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+}
+
+/* GAME TOP */
+
+.game-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.question-number {
+    font-weight: bold;
+    color: #286438;
+}
+
+.lives {
+    font-size: 22px;
+}
+
+.timer {
+    background: #eaf5ec;
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-weight: bold;
+}
+
+/* PROGRESS */
+
+.progress-container {
+    height: 12px;
+    background: #e5e5e5;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 28px;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2e7d32, #8bc34a);
+    transition: .4s;
+}
+
+/* QUESTION */
+
+.question-card {
+    background: #f7fbf7;
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 22px;
+    border-left: 6px solid #2e7d32;
+}
+
+.question-card h2 {
+    font-size: clamp(20px, 4vw, 27px);
+    line-height: 1.45;
+}
+
+/* OPTIONS */
+
+.options {
+    display: grid;
+    gap: 14px;
+}
+
+.option {
+    width: 100%;
+    border: 2px solid #d7e5da;
+    background: white;
+    padding: 17px;
+    border-radius: 15px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 16px;
+    transition: .25s;
+    color: #17351f;
+}
+
+.option:hover {
+    border-color: #2e7d32;
+    background: #eff8f0;
+    transform: translateX(4px);
+}
+
+.option.correct {
+    background: #d9f7df;
+    border-color: #26963b;
+    color: #176525;
+}
+
+.option.wrong {
+    background: #ffe0e0;
+    border-color: #d93030;
+    color: #a00000;
+}
+
+.option.disabled {
+    cursor: default;
+}
+
+/* FEEDBACK */
+
+.feedback {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 15px;
+    display: none;
+    font-weight: bold;
+}
+
+.feedback.show {
+    display: block;
+}
+
+.feedback.good {
+    background: #dcf8e2;
+    color: #176525;
+}
+
+.feedback.bad {
+    background: #ffe1e1;
+    color: #a00000;
+}
+
+/* NEXT */
+
+.next-area {
+    text-align: right;
+    margin-top: 20px;
+}
+
+/* RESULT */
+
+.result-screen {
+    text-align: center;
+}
+
+.trophy {
+    font-size: 90px;
+    margin-bottom: 10px;
+}
+
+.result-screen h2 {
+    font-size: 34px;
+    color: #236b38;
+    margin-bottom: 10px;
+}
+
+.score {
+    font-size: 60px;
+    font-weight: bold;
+    color: #2e7d32;
+    margin: 15px 0;
+}
+
+.result-message {
+    font-size: 19px;
+    color: #555;
+    margin-bottom: 25px;
+}
+
+.result-box {
+    background: #f1f8f2;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.result-box p {
+    margin: 8px;
+    font-size: 17px;
+}
+
+/* FOOTER */
+
+.footer {
+    text-align: center;
+    padding: 18px;
+    background: #102d1b;
+    color: white;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:600px) {
+
+    body {
+        padding: 8px;
+    }
+
+    .screen {
+        padding: 20px 15px;
+    }
+
+    .rules {
+        grid-template-columns: 1fr;
+    }
+
+    .game-info {
+        flex-wrap: wrap;
+    }
+
+    .question-card {
+        padding: 18px;
+    }
+
+    .option {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+    <header class="header">
+        <h1>🏕️ Petualangan Pramuka</h1>
+        <p>bersama Fija King</p>
+        <div class="badge">🎒 Misi Pengetahuan Pramuka</div>
+    </header>
+
+    <!-- START SCREEN -->
+
+    <section id="startScreen" class="screen start-screen">
+
+        <div class="adventure-icon">🏕️🌲🧭</div>
+
+        <h2>Siap Memulai Petualangan?</h2>
+
+        <p>
+            Selamat datang di Petualangan Pramuka bersama Fija King!
+            Uji pengetahuanmu tentang dunia Pramuka melalui 20 tantangan
+            pilihan ganda.
+        </p>
+
+        <div class="rules">
+
+            <div class="rule">🎯 20 Soal</div>
+
+            <div class="rule">❤️ 3 Nyawa</div>
+
+            <div class="rule">⏱️ Waktu Terbatas</div>
+
+            <div class="rule">🏆 Raih Skor Tertinggi</div>
+
+        </div>
+
+        <button class="btn btn-primary" onclick="startQuiz()">
+            🚀 MULAI PETUALANGAN
+        </button>
+
+    </section>
+
+
+    <!-- GAME SCREEN -->
+
+    <section id="gameScreen" class="screen hidden">
+
+        <div class="game-info">
+
+            <div class="question-number" id="questionNumber">
+                Soal 1 dari 20
+            </div>
+
+            <div class="timer">
+                ⏱️ <span id="timer">30</span>
+            </div>
+
+            <div class="lives" id="lives">
+                ❤️❤️❤️
+            </div>
+
+        </div>
+
+        <div class="progress-container">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <div class="question-card">
+
+            <h2 id="questionText">
+                Pertanyaan akan muncul di sini
+            </h2>
+
+        </div>
+
+        <div class="options" id="options"></div>
+
+        <div id="feedback" class="feedback"></div>
+
+        <div class="next-area">
+
+            <button
+                id="nextButton"
+                class="btn btn-primary hidden"
+                onclick="nextQuestion()">
+                SOAL BERIKUTNYA ➜
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- RESULT SCREEN -->
+
+    <section id="resultScreen" class="screen result-screen hidden">
+
+        <div class="trophy" id="trophy">
+            🏆
+        </div>
+
+        <h2>Petualangan Selesai!</h2>
+
+        <p>Skor kamu:</p>
+
+        <div class="score">
+            <span id="finalScore">0</span>/20
+        </div>
+
+        <div class="result-box">
+
+            <p>
+                ✅ Jawaban benar:
+                <strong id="correctCount">0</strong>
+            </p>
+
+            <p>
+                ❌ Jawaban salah:
+                <strong id="wrongCount">0</strong>
+            </p>
+
+            <p>
+                📊 Nilai:
+                <strong id="finalPercent">0%</strong>
+            </p>
+
+        </div>
+
+        <p class="result-message" id="resultMessage"></p>
+
+        <button class="btn btn-primary" onclick="restartQuiz()">
+            🔄 MAIN LAGI
+        </button>
+
+    </section>
+
+
+    <footer class="footer">
+        © 2026 Petualangan Pramuka bersama Fija King
+    </footer>
+
+</div>
+
+
+<script>
+
+/* =====================================================
+   DATA SOAL
+===================================================== */
+
+const questions = [
+
+{
+question: "Apa kepanjangan dari Pramuka?",
+options: [
+"Praja Muda Karana",
+"Pemuda Rakyat Muda Karya",
+"Prasetya Muda Karya",
+"Pemuda Mandiri Nusantara"
+],
+answer: 0
+},
+
+{
+question: "Siapakah yang dikenal sebagai Bapak Pandu Sedunia?",
+options: [
+"Ki Hajar Dewantara",
+"Robert Baden-Powell",
+"Soekarno",
+"Jenderal Sudirman"
+],
+answer: 1
+},
+
+{
+question: "Apa lambang Gerakan Pramuka Indonesia?",
+options: [
+"Bunga melati",
+"Tunas kelapa",
+"Padi dan kapas",
+"Burung Garuda"
+],
+answer: 1
+},
+
+{
+question: "Berapa jumlah butir Dasa Darma Pramuka?",
+options: [
+"8 butir",
+"9 butir",
+"10 butir",
+"12 butir"
+],
+answer: 2
+},
+
+{
+question: "Apa nama janji yang diucapkan oleh Pramuka Penggalang?",
+options: [
+"Dwi Satya",
+"Tri Satya",
+"Dasa Darma",
+"Panca Satya"
+],
+answer: 1
+},
+
+{
+question: "Apa nama ketentuan moral yang menjadi pedoman perilaku anggota Pramuka?",
+options: [
+"Tri Satya",
+"Dasa Darma",
+"Dwi Satya",
+"Panca Satya"
+],
+answer: 1
+},
+
+{
+question: "Golongan Pramuka yang umumnya berusia 11–15 tahun disebut...",
+options: [
+"Siaga",
+"Penggalang",
+"Penegak",
+"Pandega"
+],
+answer: 1
+},
+
+{
+question: "Golongan Pramuka yang umumnya berusia 16–20 tahun disebut...",
+options: [
+"Siaga",
+"Penggalang",
+"Penegak",
+"Pandega"
+],
+answer: 2
+},
+
+{
+question: "Satuan terkecil dalam Pramuka Penggalang disebut...",
+options: [
+"Barung",
+"Regu",
+"Sangga",
+"Racana"
+],
+answer: 1
+},
+
+{
+question: "Satuan terkecil dalam Pramuka Siaga disebut...",
+options: [
+"Barung",
+"Regu",
+"Sangga",
+"Racana"
+],
+answer: 0
+},
+
+{
+question: "Satuan dalam Pramuka Penegak disebut...",
+options: [
+"Barung",
+"Regu",
+"Sangga",
+"Racana"
+],
+answer: 2
+},
+
+{
+question: "Alat yang digunakan untuk menentukan arah mata angin adalah...",
+options: [
+"Termometer",
+"Kompas",
+"Barometer",
+"Higrometer"
+],
+answer: 1
+},
+
+{
+question: "Dalam Pramuka, Morse digunakan untuk...",
+options: [
+"Mengukur tinggi pohon",
+"Mengirim pesan menggunakan kode",
+"Mengukur kecepatan angin",
+"Menentukan jenis tanaman"
+],
+answer: 1
+},
+
+{
+question: "Teknik menyampaikan pesan menggunakan posisi atau gerakan bendera disebut...",
+options: [
+"Semaphore",
+"Navigasi",
+"Pioneering",
+"Survival"
+],
+answer: 0
+},
+
+{
+question: "Kegiatan membuat konstruksi menggunakan tongkat dan tali disebut...",
+options: [
+"Pioneering",
+"Semaphore",
+"Orientering",
+"Hiking"
+],
+answer: 0
+},
+
+{
+question: "Hari Pramuka di Indonesia diperingati setiap tanggal...",
+options: [
+"17 Agustus",
+"14 Agustus",
+"20 Mei",
+"28 Oktober"
+],
+answer: 1
+},
+
+{
+question: "Siapakah pendiri gerakan kepanduan dunia?",
+options: [
+"Robert Baden-Powell",
+"Ki Hajar Dewantara",
+"Jenderal Sudirman",
+"Soekarno"
+],
+answer: 0
+},
+
+{
+question: "Apa nama organisasi kepanduan dunia?",
+options: [
+"WOSM",
+"WHO",
+"UNESCO",
+"ASEAN"
+],
+answer: 0
+},
+
+{
+question: "Kegiatan tinggal sementara di alam terbuka dengan menggunakan tenda disebut...",
+options: [
+"Perkemahan",
+"Musyawarah",
+"Pelantikan",
+"Upacara"
+],
+answer: 0
+},
+
+{
+question: "Kegiatan perjalanan atau penjelajahan di alam terbuka dalam Pramuka disebut...",
+options: [
+"Penjelajahan",
+"Pelantikan",
+"Musyawarah",
+"Upacara"
+],
+answer: 0
+}
+
+];
+
+
+/* =====================================================
+   VARIABLE GAME
+===================================================== */
+
+let currentQuestion = 0;
+let score = 0;
+let correct = 0;
+let wrong = 0;
+
+let lives = 3;
+let timeLeft = 30;
+let timerInterval;
+
+let answered = false;
+
+
+/* =====================================================
+   START GAME
+===================================================== */
+
+function startQuiz() {
+
+    currentQuestion = 0;
+    score = 0;
+    correct = 0;
+    wrong = 0;
+    lives = 3;
+
+    document.getElementById("startScreen")
+        .classList.add("hidden");
+
+    document.getElementById("resultScreen")
+        .classList.add("hidden");
+
+    document.getElementById("gameScreen")
+        .classList.remove("hidden");
+
+    loadQuestion();
+}
+
+
+/* =====================================================
+   LOAD QUESTION
+===================================================== */
+
+function loadQuestion() {
+
+    answered = false;
+
+    clearInterval(timerInterval);
+
+    timeLeft = 30;
+
+    document.getElementById("timer").textContent =
+        timeLeft;
+
+    document.getElementById("questionNumber").textContent =
+        `Soal ${currentQuestion + 1} dari ${questions.length}`;
+
+    document.getElementById("progress").style.width =
+        ((currentQuestion) / questions.length * 100) + "%";
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionText").textContent =
+        q.question;
+
+    const optionsContainer =
+        document.getElementById("options");
+
+    optionsContainer.innerHTML = "";
+
+    document.getElementById("feedback")
+        .className = "feedback";
+
+    document.getElementById("feedback")
+        .textContent = "";
+
+    document.getElementById("nextButton")
+        .classList.add("hidden");
+
+
+    /* Acak jawaban */
+
+    let optionArray = q.options.map((text, index) => ({
+        text: text,
+        originalIndex: index
+    }));
+
+    optionArray.sort(() => Math.random() - 0.5);
+
+
+    optionArray.forEach(option => {
+
+        const button =
+            document.createElement("button");
+
+        button.className = "option";
+
+        button.textContent = option.text;
+
+        button.dataset.index =
+            option.originalIndex;
+
+        button.onclick = () =>
+            selectAnswer(button);
+
+        optionsContainer.appendChild(button);
+
+    });
+
+    startTimer();
+}
+
+
+/* =====================================================
+   TIMER
+===================================================== */
+
+function startTimer() {
+
+    timerInterval = setInterval(() => {
+
+        timeLeft--;
+
+        document.getElementById("timer").textContent =
+            timeLeft;
+
+        if (timeLeft <= 0) {
+
+            clearInterval(timerInterval);
+
+            if (!answered) {
+
+                answered = true;
+
+                wrong++;
+
+                lives--;
+
+                updateLives();
+
+                showTimeUp();
+
+            }
+
+        }
+
+    }, 1000);
+}
+
+
+/* =====================================================
+   ANSWER
+===================================================== */
+
+function selectAnswer(button) {
+
+    if (answered) return;
+
+    answered = true;
+
+    clearInterval(timerInterval);
+
+    const selected =
+        Number(button.dataset.index);
+
+    const correctAnswer =
+        questions[currentQuestion].answer;
+
+    const allOptions =
+        document.querySelectorAll(".option");
+
+    allOptions.forEach(option => {
+
+        option.classList.add("disabled");
+
+        const index =
+            Number(option.dataset.index);
+
+        if (index === correctAnswer) {
+            option.classList.add("correct");
+        }
+
+    });
+
+
+    if (selected === correctAnswer) {
+
+        score++;
+
+        correct++;
+
+        button.classList.add("correct");
+
+        showFeedback(
+            "🎉 BENAR! Hebat sekali, Petualang!",
+            true
+        );
+
+    } else {
+
+        wrong++;
+
+        lives--;
+
+        button.classList.add("wrong");
+
+        updateLives();
+
+        showFeedback(
+            "❌ Belum tepat! Perhatikan jawaban yang berwarna hijau.",
+            false
+        );
+
+    }
+
+    document.getElementById("nextButton")
+        .classList.remove("hidden");
+
+}
+
+
+/* =====================================================
+   TIME UP
+===================================================== */
+
+function showTimeUp() {
+
+    const allOptions =
+        document.querySelectorAll(".option");
+
+    const correctAnswer =
+        questions[currentQuestion].answer;
+
+    allOptions.forEach(option => {
+
+        option.classList.add("disabled");
+
+        if (
+            Number(option.dataset.index)
+            === correctAnswer
+        ) {
+            option.classList.add("correct");
+        }
+
+    });
+
+    showFeedback(
+        "⏰ Waktu habis! Tantangan ini terlewat.",
+        false
+    );
+
+    document.getElementById("nextButton")
+        .classList.remove("hidden");
+}
+
+
+/* =====================================================
+   FEEDBACK
+===================================================== */
+
+function showFeedback(message, good) {
+
+    const feedback =
+        document.getElementById("feedback");
+
+    feedback.textContent = message;
+
+    feedback.className =
+        "feedback show " +
+        (good ? "good" : "bad");
+
+}
+
+
+/* =====================================================
+   LIVES
+===================================================== */
+
+function updateLives() {
+
+    let hearts = "";
+
+    for (let i = 0; i < 3; i++) {
+
+        hearts +=
+            i < lives ? "❤️" : "🖤";
+
+    }
+
+    document.getElementById("lives")
+        .textContent = hearts;
+}
+
+
+/* =====================================================
+   NEXT QUESTION
+===================================================== */
+
+function nextQuestion() {
+
+    currentQuestion++;
+
+    if (currentQuestion >= questions.length) {
+
+        finishQuiz();
+
+    } else {
+
+        loadQuestion();
+
+    }
+
+}
+
+
+/* =====================================================
+   FINISH
+===================================================== */
+
+function finishQuiz() {
+
+    clearInterval(timerInterval);
+
+    document.getElementById("gameScreen")
+        .classList.add("hidden");
+
+    document.getElementById("resultScreen")
+        .classList.remove("hidden");
+
+    document.getElementById("finalScore")
+        .textContent = score;
+
+    document.getElementById("correctCount")
+        .textContent = correct;
+
+    document.getElementById("wrongCount")
+        .textContent = wrong;
+
+    const percent =
+        Math.round((score / questions.length) * 100);
+
+    document.getElementById("finalPercent")
+        .textContent = percent + "%";
+
+
+    let trophy = "🏆";
+    let message = "";
+
+
+    if (percent >= 90) {
+
+        trophy = "👑";
+        message =
+            "LUAR BIASA! Kamu benar-benar Pramuka hebat! Pengetahuanmu sangat mantap!";
+
+    }
+
+    else if (percent >= 75) {
+
+        trophy = "🏆";
+        message =
+            "KEREN! Kamu sudah memiliki pengetahuan Pramuka yang sangat baik!";
+
+    }
+
+    else if (percent >= 60) {
+
+        trophy = "🥈";
+        message =
+            "Bagus! Kamu sudah cukup menguasai pengetahuan Pramuka. Terus berlatih!";
+
+    }
+
+    else {
+
+        trophy = "🎒";
+        message =
+            "Petualangan belum selesai! Yuk belajar lagi dan coba kembali untuk mendapatkan skor lebih tinggi!";
+
+    }
+
+
+    document.getElementById("trophy")
+        .textContent = trophy;
+
+    document.getElementById("resultMessage")
+        .textContent = message;
+
+}
+
+
+/* =====================================================
+   RESTART
+===================================================== */
+
+function restartQuiz() {
+
+    document.getElementById("resultScreen")
+        .classList.add("hidden");
+
+    startQuiz();
+
+}
+
+</script>
+
+</body>
+</html>
